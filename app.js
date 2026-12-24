@@ -12,7 +12,8 @@
     ],
     played: new Set(),
     current: null,
-    revealed: false
+    revealed: false,
+    bets: [500, 500]      // ставка каждой команды в финале — своя
   };
 
   /* ---------------- navigation ---------------- */
@@ -53,23 +54,26 @@
 
   function renderScoreActions() {
     const v = state.current ? state.current.item.v : 0;
-    const build = (host, value) => {
+    const build = (host, valueOf) => {
       if (!host) return;
       host.innerHTML = "";
       state.teams.forEach((t, i) => {
+        const value = valueOf(i);
         const plus = document.createElement("button");
         plus.className = "score-btn plus";
         plus.textContent = `${t.name} +${value}`;
+        plus.disabled = !value;
         plus.onclick = () => { addPoints(i, value); confettiBurst(window.innerWidth / 2, window.innerHeight * 0.3, 26); };
         const minus = document.createElement("button");
         minus.className = "score-btn minus";
-        minus.textContent = `−${value}`;
+        minus.textContent = `${t.name} −${value}`;
+        minus.disabled = !value;
         minus.onclick = () => addPoints(i, -value);
         host.append(plus, minus);
       });
     };
-    build($("score-actions"), v);
-    build($("final-scores"), finalBet());
+    build($("score-actions"), () => v);
+    build($("final-scores"), (i) => finalBet(i));
   }
 
   /* ---------------- board ---------------- */
@@ -222,10 +226,10 @@
   }
 
   /* ---------------- final ---------------- */
-  function finalBet() {
-    const input = $("bets").querySelector("input");
-    const v = input ? parseInt(input.value, 10) : 500;
-    return Number.isFinite(v) && v > 0 ? v : 500;
+  /* ставка i-й команды: своя у каждой, не больше накопленных очков */
+  function finalBet(i) {
+    const v = state.bets[i];
+    return Number.isFinite(v) && v > 0 ? v : 0;
   }
 
   function openFinal() {
@@ -240,7 +244,8 @@
     $("final-q-wrap").classList.remove("show", "revealed");
     const bets = $("bets");
     bets.innerHTML = "";
-    state.teams.forEach((t) => {
+    state.bets = state.teams.map((t) => Math.min(500, Math.max(t.score, 100)));
+    state.teams.forEach((t, i) => {
       const wrap = document.createElement("label");
       wrap.className = "bet";
       const nm = document.createElement("span");
@@ -249,10 +254,18 @@
       const input = document.createElement("input");
       input.type = "number";
       input.min = "0";
+      input.max = String(Math.max(t.score, 0));
       input.step = "100";
-      input.value = Math.min(500, Math.max(t.score, 100));
-      input.addEventListener("input", renderScoreActions);
-      wrap.appendChild(input);
+      input.value = state.bets[i];
+      input.setAttribute("aria-label", `Ставка: ${t.name}`);
+      input.addEventListener("input", () => {
+        const v = parseInt(input.value, 10);
+        state.bets[i] = Number.isFinite(v) && v > 0 ? v : 0;
+        renderScoreActions();
+      });
+      const hint = document.createElement("small");
+      hint.textContent = `из ${t.score}`;
+      wrap.append(input, hint);
       bets.appendChild(wrap);
     });
     renderScoreActions();
@@ -424,6 +437,7 @@
     state.played.clear();
     state.roundIdx = 0;
     state.revealed = false;
+    state.bets = [500, 500];
     renderScores();
     setRoundPill();
     show("cover");

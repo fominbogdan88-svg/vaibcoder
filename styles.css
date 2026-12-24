@@ -779,3 +779,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important;
   .timer.low { animation: none !important; }
   .answer { filter: none; transform: none; }
 }
+
+/* ставка в финале: у каждой команды своя сумма */
+.bet small { font-family: "Manrope", sans-serif; font-size: 11px; color: var(--cream-dim); opacity: 0.8; letter-spacing: 0.02em; }
+.score-btn:disabled { opacity: 0.35; cursor: default; transform: none !important; }
