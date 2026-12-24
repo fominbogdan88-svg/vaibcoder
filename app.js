@@ -319,7 +319,7 @@
       if (f.x > innerWidth + 6) f.x = -6;
       sctx.beginPath();
       sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      sctx.fillStyle = `rgba(214, 231, 255, ${f.o})`;
+      sctx.fillStyle = `rgba(246, 238, 218, ${f.o})`;
       sctx.fill();
     }
     if (!reduceMotion) requestAnimationFrame(drawSnow);
@@ -341,7 +341,7 @@
   sizeConfetti();
   addEventListener("resize", sizeConfetti);
 
-  const COLORS = ["#f6c453", "#ffe6a3", "#46e0a5", "#7aa2ff", "#ff8fb1", "#ffffff"];
+  const COLORS = ["#f4ead3", "#d9b877", "#c8a760", "#d8402c", "#9fd8af", "#fff6e2"];
   function confettiBurst(x, y, n = 50) {
     if (reduceMotion) return;
     for (let i = 0; i < n; i++) {
