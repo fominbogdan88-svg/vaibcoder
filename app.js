@@ -156,10 +156,14 @@
   }
 
   function reveal() {
-    if (state.revealed) return;
     const screen = document.body.dataset.screen;
-    if (screen === "final") { revealFinal(); return; }
-    if (screen !== "question") return;
+    if (screen === "final") {
+      if (state.revealed) return;
+      state.revealed = true;
+      revealFinal();
+      return;
+    }
+    if (screen !== "question" || state.revealed) return;
     state.revealed = true;
     $("screen-question").classList.add("revealed");
     $("btn-reveal").disabled = true;
@@ -170,6 +174,7 @@
   function backToBoard() {
     stopTimer();
     state.current = null;
+    state.revealed = false;
     renderBoard();
     show("board");
   }
@@ -203,7 +208,11 @@
   }
 
   function openFinal() {
-    setRoundPill();
+    state.revealed = false;
+    stopTimer();
+    $("round-pill").textContent = "Финал";
+    const btn = $("btn-final-q");
+    if (btn) btn.style.display = "";
     $("final-theme").textContent = QUIZ.final.theme;
     $("final-q").textContent = QUIZ.final.q;
     $("final-a").textContent = QUIZ.final.a;
@@ -232,8 +241,10 @@
   function revealFinal() {
     const wrap = $("final-q-wrap");
     wrap.classList.add("show");
-    requestAnimationFrame(() => wrap.classList.add("revealed"));
-    confettiBurst(window.innerWidth / 2, window.innerHeight * 0.5, 90);
+    setTimeout(() => wrap.classList.add("revealed"), 60);
+    const btn = $("btn-final-q");
+    if (btn) btn.style.display = "none";
+    setTimeout(() => confettiBurst(window.innerWidth / 2, window.innerHeight * 0.5, 90), 120);
   }
 
   /* ---------------- results ---------------- */
@@ -386,12 +397,14 @@
     show("board");
   });
   $("btn-next-round").addEventListener("click", nextRound);
-  $("btn-final-q").addEventListener("click", revealFinal);
+  $("btn-final-q").addEventListener("click", reveal);
   $("btn-restart").addEventListener("click", () => {
     state.teams = state.teams.map((t) => ({ name: t.name, score: 0 }));
     state.played.clear();
     state.roundIdx = 0;
+    state.revealed = false;
     renderScores();
+    setRoundPill();
     show("cover");
   });
   $("btn-full").addEventListener("click", toggleFullscreen);
