@@ -5,7 +5,7 @@ import { refreshNews } from "@/lib/news";
 import { DEFAULT_PERSONA } from "@/lib/persona";
 import { generateReply } from "@/lib/reply";
 import { countChats, getConfig, getValue, setValue, updateConfig, type Config, type News } from "@/lib/store";
-import { tg } from "@/lib/telegram";
+import { tg, TelegramError } from "@/lib/telegram";
 
 export const dynamic = "force-dynamic";
 
@@ -65,6 +65,9 @@ async function setup(body: Body, previous: Config | null) {
   if (!/^\d+:[\w-]{20,}$/.test(botToken)) return fail("Это не похоже на токен бота. Он выглядит так: 123456789:AAH…");
 
   const me = await tg<{ id: number; username: string }>(botToken, "getMe").catch((e: Error) => {
+    if (e instanceof TelegramError && e.code === 0) {
+      throw new Error("Не удалось связаться с Telegram. Проверьте интернет-соединение и попробуйте ещё раз.");
+    }
     throw new Error(`Токен бота не принят: ${e.message}`);
   });
   const models = await listModels(apiKey);

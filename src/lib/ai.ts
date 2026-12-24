@@ -10,8 +10,12 @@ class ApiError extends Error {
 }
 
 const describe = (status: number, body: string) => {
-  if (status === 401 || status === 403) return `API ключ не принят (${status}). ${body.slice(0, 200)}`;
-  if (status === 429) return `Лимит или кончился баланс (429). ${body.slice(0, 200)}`;
+  if (status === 403 && body.includes("client_not_allowed")) {
+    return "Xingchiapi отклонил этот клиент: client_not_allowed. Это ограничение провайдера, а не обязательно неверный ключ. Прямые запросы из приложения сейчас не поддерживаются; нужно дождаться разрешения клиента или обратиться в поддержку Xingchiapi.";
+  }
+  if (status === 401) return `API ключ не принят (${status}). Проверьте ключ Xingchiapi. ${body.slice(0, 200)}`;
+  if (status === 403) return `Доступ к API запрещён (${status}). Проверьте ключ и условия аккаунта. ${body.slice(0, 200)}`;
+  if (status === 429) return `Лимит запросов или кончился баланс (429). ${body.slice(0, 200)}`;
   return `API ответил ${status}: ${body.slice(0, 300)}`;
 };
 
