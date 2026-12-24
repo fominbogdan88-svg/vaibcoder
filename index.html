@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>🎊 Новогодняя «Своя игра»</title>
+<meta name="description" content="Новогодняя «Своя игра»: 3 раунда по 5 категорий, финал со ставками. 76 вопросов с ответами." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="aurora"></div>
+
+<header class="topbar">
+  <button class="ghost" id="btn-home" title="К табло (Esc)">←&nbsp;Табло</button>
+  <div class="round-pill" id="round-pill">Раунд 1</div>
+  <div class="scores" id="scores"></div>
+  <button class="ghost" id="btn-full" title="На весь экран (F)">⛶</button>
+</header>
+
+<main id="app">
+
+  <!-- COVER -->
+  <section class="screen active" id="screen-cover">
+    <div class="cover-inner">
+      <div class="snowflake-badge">❄</div>
+      <h1 class="hero-title">Новогодняя<br /><span class="shine">«Своя игра»</span></h1>
+      <p class="hero-sub">3 раунда · 5 категорий в каждом · 76 вопросов · финал со ставками</p>
+      <div class="cover-actions">
+        <button class="btn primary big" id="btn-start">Начать игру <span>→</span></button>
+        <button class="btn" id="btn-rules">Как играть</button>
+      </div>
+      <div class="hotkeys">
+        <span><b>Space</b> — ответ</span>
+        <span><b>Esc</b> — к табло</span>
+        <span><b>F</b> — во весь экран</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section class="screen" id="screen-rules">
+    <div class="panel">
+      <h2>Как играть</h2>
+      <ol class="rules-list">
+        <li>Команды по очереди выбирают <b>категорию</b> и <b>стоимость</b> вопроса на табло.</li>
+        <li>Ведущий открывает вопрос. Кто первый нажал — тот отвечает.</li>
+        <li>Верный ответ приносит стоимость вопроса, неверный — снимает её.</li>
+        <li>Очки удобно отмечать на экране ответа кнопками <b>+100 / −100</b> у каждой команды.</li>
+        <li>После трёх раундов — <b>финал со ставками</b>: тема известна, вопрос нет.</li>
+      </ol>
+      <button class="btn primary" id="btn-rules-back">К табло →</button>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section class="screen" id="screen-board">
+    <div class="board-head">
+      <h2 id="board-title">Раунд 1</h2>
+      <div class="progress"><span id="board-progress"></span></div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="board-foot">
+      <button class="btn" id="btn-next-round">Следующий раунд →</button>
+    </div>
+  </section>
+
+  <!-- QUESTION -->
+  <section class="screen" id="screen-question">
+    <div class="q-head">
+      <div class="chip" id="q-cat">Категория</div>
+      <div class="value-badge" id="q-value">100</div>
+      <div class="timer" id="timer"><span id="timer-fill"></span><b id="timer-text">60</b></div>
+    </div>
+    <div class="q-body">
+      <p class="question" id="q-text"></p>
+      <div class="answer" id="answer">
+        <div class="answer-label">Ответ</div>
+        <div class="answer-text" id="a-text"></div>
+      </div>
+    </div>
+    <div class="q-foot">
+      <button class="btn primary" id="btn-reveal">Показать ответ <span>⌨ Space</span></button>
+      <div class="score-actions" id="score-actions"></div>
+      <button class="btn" id="btn-board">К табло</button>
+    </div>
+  </section>
+
+  <!-- ROUND SPLASH -->
+  <section class="screen splash" id="screen-splash">
+    <div class="splash-inner">
+      <div class="splash-num" id="splash-num">1</div>
+      <div class="splash-title" id="splash-title">Раунд 1</div>
+      <div class="splash-tag" id="splash-tag">Разогрев</div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="screen" id="screen-final">
+    <div class="final-inner">
+      <div class="chip gold">Финал · ставки</div>
+      <h2 class="final-theme">Тема: <span id="final-theme"></span></h2>
+      <p class="final-hint">Команды делают ставки — не больше накопленных очков.</p>
+      <div class="bets" id="bets"></div>
+      <div class="final-actions">
+        <button class="btn primary big" id="btn-final-q">Открыть вопрос <span>→</span></button>
+        <button class="btn" id="btn-results">Итоги игры</button>
+      </div>
+      <div class="final-q" id="final-q-wrap">
+        <p class="question" id="final-q"></p>
+        <div class="answer" id="final-answer">
+          <div class="answer-label">Ответ</div>
+          <div class="answer-text" id="final-a"></div>
+        </div>
+        <div class="score-actions" id="final-scores"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="screen" id="screen-results">
+    <div class="final-inner">
+      <div class="snowflake-badge">🏆</div>
+      <h2 class="hero-title small">Итоги игры</h2>
+      <div class="podium" id="podium"></div>
+      <button class="btn primary" id="btn-restart">Сыграть заново</button>
+    </div>
+  </section>
+
+</main>
+<canvas id="confetti"></canvas>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
