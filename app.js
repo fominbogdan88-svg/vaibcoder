@@ -75,6 +75,19 @@
   /* ---------------- board ---------------- */
   function keyOf(ci, v) { return `${state.roundIdx}-${ci}-${v}`; }
 
+  /* рябь от клика по кнопке-клетке */
+  function ripple(el, ev) {
+    const r = document.createElement("span");
+    r.className = "ripple";
+    const rect = el.getBoundingClientRect();
+    const x = (ev && ev.clientX ? ev.clientX : rect.left + rect.width / 2) - rect.left;
+    const y = (ev && ev.clientY ? ev.clientY : rect.top + rect.height / 2) - rect.top;
+    r.style.left = x + "px";
+    r.style.top = y + "px";
+    el.appendChild(r);
+    setTimeout(() => r.remove(), 650);
+  }
+
   function renderBoard() {
     const r = QUIZ.rounds[state.roundIdx];
     $("board-title").textContent = `${r.name} · ${r.tag}`;
@@ -88,12 +101,19 @@
       title.className = "cat-title";
       title.textContent = cat.name;
       col.appendChild(title);
-      cat.items.forEach((item) => {
+      cat.items.forEach((item, vi) => {
         const b = document.createElement("button");
-        b.className = "cell" + (state.played.has(keyOf(ci, item.v)) ? " used" : "");
+        const used = state.played.has(keyOf(ci, item.v));
+        b.className = "cell" + (used ? " used" : "");
         b.textContent = item.v;
-        b.disabled = state.played.has(keyOf(ci, item.v));
-        b.addEventListener("click", () => openQuestion(ci, item));
+        b.disabled = used;
+        b.style.setProperty("--i", ci * 5 + vi);
+        b.setAttribute("aria-label", `${cat.name}, ${item.v}`);
+        b.addEventListener("click", (ev) => {
+          if (used) return;
+          ripple(b, ev);
+          openQuestion(ci, item);
+        });
         col.appendChild(b);
       });
       board.appendChild(col);
@@ -122,14 +142,15 @@
     const fill = $("timer-fill");
     const txt = $("timer-text");
     const box = $("timer");
-    box.classList.remove("done");
+    box.classList.remove("done", "low");
     fill.style.width = "100%";
     txt.textContent = left;
     timerId = setInterval(() => {
       left -= 1;
       txt.textContent = Math.max(left, 0);
       fill.style.width = Math.max((left / seconds) * 100, 0) + "%";
-      if (left <= 0) { box.classList.add("done"); stopTimer(); }
+      box.classList.toggle("low", left <= 10 && left > 0);
+      if (left <= 0) { box.classList.remove("low"); box.classList.add("done"); stopTimer(); }
     }, 1000);
   }
   function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }

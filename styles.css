@@ -574,3 +574,208 @@ button:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important;
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
 }
+
+/* ============================================================
+   ЭФФЕКТЫ И АНИМАЦИИ v2 — переходы экранов, кнопки-клетки,
+   блик, рябь, 3D-раскрытие ответа, пульс таймера, кольцо сплэша
+   ============================================================ */
+
+/* 1. Переход между экранами */
+.screen.active { animation: screenIn 0.5s cubic-bezier(0.22, 0.8, 0.2, 1) both; }
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.986); filter: blur(7px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+/* 2. Клетки табло — настоящие кнопки */
+.board .cell {
+  --i: 0;
+  isolation: isolate;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  animation: cellIn 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) backwards;
+  animation-delay: calc(var(--i) * 28ms + 110ms);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 20px -18px rgba(0, 0, 0, 0.95);
+}
+@keyframes cellIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.9); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+/* золотой блик, пробегающий по кнопке */
+.board .cell::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 248, 230, 0.55) 50%, transparent 62%);
+  transform: translateX(-120%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.board .cell:hover:not(.used)::before { animation: sweep 0.85s ease-out; }
+@keyframes sweep {
+  0%   { transform: translateX(-120%); opacity: 0; }
+  18%  { opacity: 0.9; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+
+.board .cell:active:not(.used) {
+  transform: translateY(1px) scale(0.97);
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+.board .cell:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* рябь от клика */
+.cell .ripple {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 248, 230, 0.85), rgba(217, 184, 119, 0) 70%);
+  pointer-events: none;
+  animation: ripple 0.6s ease-out forwards;
+  z-index: 3;
+}
+@keyframes ripple {
+  from { transform: scale(0.4); opacity: 0.95; }
+  to   { transform: scale(16); opacity: 0; }
+}
+
+/* разыгранная клетка */
+.board .cell.used {
+  color: rgba(244, 234, 211, 0.28);
+  border-color: rgba(217, 184, 119, 0.12);
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: none;
+}
+.board .cell.used::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(217, 184, 119, 0.6), transparent);
+}
+
+.cat:hover .cat-title { color: #fff8e6; }
+.cat-title { transition: color 0.3s ease; }
+
+/* 3. Шапка вопроса — появление по очереди */
+.q-head .chip,
+.q-head .value-badge,
+.q-head .timer { animation: chipIn 0.45s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.q-head .value-badge { animation-delay: 0.07s; }
+.q-head .timer { animation-delay: 0.14s; }
+@keyframes chipIn {
+  from { opacity: 0; transform: translateY(-12px) scale(0.9); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 4. Вопрос */
+.question.in { animation: qIn2 0.7s cubic-bezier(0.2, 0.85, 0.2, 1) both; }
+@keyframes qIn2 {
+  0%   { opacity: 0; transform: translateY(26px) scale(0.97); filter: blur(9px); }
+  60%  { filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* 5. Ответ — 3D-раскрытие кремовой плашки + золотое кольцо */
+.answer {
+  position: relative;
+  transform: translateY(26px) scale(0.96) rotateX(-14deg);
+  transform-origin: 50% 0%;
+  filter: blur(6px);
+  transition: opacity 0.5s ease, transform 0.62s cubic-bezier(0.2, 0.9, 0.2, 1), filter 0.5s ease;
+}
+.revealed .answer { transform: none; filter: none; }
+.answer::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  border: 1px solid rgba(217, 184, 119, 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+.revealed .answer::after { animation: plaqueRing 1s ease-out 0.08s both; }
+@keyframes plaqueRing {
+  0%   { opacity: 0.9; transform: scale(0.97); }
+  100% { opacity: 0; transform: scale(1.045); }
+}
+
+/* 6. Таймер — тревожный пульс на последних секундах */
+.timer { transition: box-shadow 0.3s ease; }
+.timer.low { animation: timerPulse 1s ease-in-out infinite; }
+.timer.low b { color: #ffb9ab; }
+@keyframes timerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(216, 64, 44, 0); }
+  50%      { box-shadow: 0 0 0 7px rgba(216, 64, 44, 0.16); }
+}
+.timer.done b { color: var(--red); }
+
+/* 7. Сплэш раунда — расходящееся золотое кольцо */
+.splash-inner { position: relative; }
+.splash-inner::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: min(48vw, 430px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 184, 119, 0.5);
+  transform: translate(-50%, -50%) scale(0.5);
+  opacity: 0;
+  pointer-events: none;
+  animation: splashRing 1.45s ease-out both;
+}
+@keyframes splashRing {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  35%  { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28); }
+}
+.splash-title { animation: fadeUp 0.7s 0.12s both; }
+.splash-tag { animation: fadeUp 0.7s 0.24s both; }
+
+/* 8. Кнопки — золотой блик по наведению */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.32) 50%, transparent 58%);
+  transform: translateX(-135%);
+  transition: transform 0.75s ease;
+  pointer-events: none;
+}
+.btn:hover::after { transform: translateX(135%); }
+.btn:active { transform: translateY(1px) scale(0.99); }
+
+/* 9. Прогресс раунда — бегущий отблеск */
+.progress span {
+  background-size: 200% 100%;
+  animation: barShine 2.6s linear infinite;
+}
+@keyframes barShine { to { background-position: -200% 0; } }
+
+/* 10. Итоги — сияние у победителя */
+.pod.first .pts { animation: ptsGlow 2.4s ease-in-out infinite; }
+@keyframes ptsGlow {
+  0%, 100% { text-shadow: 0 0 0 rgba(217, 184, 119, 0); }
+  50%      { text-shadow: 0 0 26px rgba(217, 184, 119, 0.8); }
+}
+.pod { animation: fadeUp 0.6s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .screen.active,
+  .board .cell,
+  .question.in,
+  .splash-inner::before,
+  .progress span,
+  .pod.first .pts,
+  .timer.low { animation: none !important; }
+  .answer { filter: none; transform: none; }
+}
